@@ -1,6 +1,7 @@
 import { BrainCircuit, UserRound } from 'lucide-react'
 import type { ChatMessage } from '../../types'
 import { CitationCard } from './CitationCard'
+import { AssistantMarkdown } from './AssistantMarkdown'
 import { Avatar, AvatarFallback } from '../ui/avatar'
 
 export function MessageBubble({ message, streaming }: { message: ChatMessage; streaming?: boolean }) {
@@ -15,10 +16,10 @@ export function MessageBubble({ message, streaming }: { message: ChatMessage; st
       
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className={`text-[15px] break-words ${!assistant ? 'font-medium text-foreground' : 'text-foreground/90'}`}>
-          <p className="whitespace-pre-wrap leading-relaxed">
-            {message.content}
-            {streaming && <span className="ml-1 inline-block h-4 w-1 animate-pulse bg-primary align-middle" />}
-          </p>
+          {assistant ? <AssistantMarkdown content={message.content} /> : (
+            <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
+          )}
+          {streaming && <span className="ml-1 inline-block h-4 w-1 animate-pulse bg-primary align-middle" />}
         </div>
         
         {message.citations?.length ? (

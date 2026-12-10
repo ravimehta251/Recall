@@ -12,12 +12,17 @@ backend/.env
 backend/target/
 frontend/dist/
 frontend/build/
+*.tsbuildinfo
 
 # ========================
 # Dependencies
 # ========================
 frontend/node_modules/
 node_modules/
+
+# Local demo notes and AI tool artifacts
+.local/
+**/.ai/
 
 # ========================
 # IDE & Editor Files
@@ -53,15 +58,10 @@ ehthumbs.db
 Desktop.ini
 
 # ========================
-# Documentation (non-README)
-# Not needed in deployment
+# Root-level planning notes (keep README.md)
 # ========================
-API_SPEC.md
-ARCHITECTURE.md
-FRONTEND.md
-PROJECT_PROMPT.md
-*.spec.md
-*.design.md
+/*.md
+!/README.md
 
 # ========================
 # Misc Dev Artifacts

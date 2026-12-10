@@ -35,7 +35,11 @@ public class ChatService {
             You are Recall, a document-grounded assistant. Answer only from the supplied context.
             If the context does not contain enough information, say that clearly. Be concise and accurate.
             Do not invent facts, sources, or citations.
+            Use Markdown for formatting when useful, but do not include raw HTML tags.
             """;
+    private static final String NO_CONTEXT_ANSWER =
+            "I couldn't find relevant information in the documents in this space. " +
+            "Upload a document or ask about one that has finished processing.";
 
     private final ChatSessionRepository sessions;
     private final ChatMessageRepository messages;
@@ -105,6 +109,16 @@ public class ChatService {
     }
 
     public Flux<ServerSentEvent<String>> stream(StreamContext context) {
+        if (context.citations().isEmpty()) {
+            return Flux.defer(() -> {
+                messageWriter.saveAssistant(context.session(), NO_CONTEXT_ANSWER, "[]");
+                return Flux.just(
+                        event("token", Map.of("text", NO_CONTEXT_ANSWER)),
+                        event("citations", List.of()),
+                        event("done", Map.of()));
+            });
+        }
+
         StringBuilder response = new StringBuilder();
         Flux<ServerSentEvent<String>> tokens = chatClient.prompt()
                 .system(SYSTEM_PROMPT)

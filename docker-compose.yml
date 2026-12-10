@@ -27,6 +27,8 @@ services:
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
     ports:
       - "8080:8080"
+    volumes:
+      - recall_models:/var/cache/recall
     depends_on:
       postgres:
         condition: service_healthy
@@ -40,3 +42,4 @@ services:
 
 volumes:
   recall_postgres:
+  recall_models:

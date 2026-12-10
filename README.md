@@ -7,7 +7,7 @@ Recall is a private document knowledge workspace. Upload PDF, DOCX, or TXT files
 - Java 21, Spring Boot 3, Spring AI, Spring Security, and JPA
 - PostgreSQL 16 with PgVector
 - React 19, TypeScript, Vite, Tailwind CSS, and Zustand
-- Azure OpenAI in Microsoft Foundry by default, with Ollama support for local models
+- Groq for streamed chat answers and a local ONNX model for document embeddings
 - JWT authentication and fetch-based SSE streaming
 
 ## Prerequisites
@@ -15,7 +15,7 @@ Recall is a private document knowledge workspace. Upload PDF, DOCX, or TXT files
 - Java 21 and Maven 3.9+
 - Node.js 20+
 - Docker with Docker Compose
-- An Azure OpenAI resource with chat and embedding deployments, or Ollama and the required local models
+- A Groq API key from https://console.groq.com/keys
 
 ## Local Development
 
@@ -25,14 +25,14 @@ Start PgVector from the repository root:
 docker compose up -d postgres
 ```
 
-Create `backend/.env` from `backend/.env.example`, then set the Azure resource endpoint, API key, and both deployment names. Spring Boot loads this file for direct Maven runs from either the repository root or the `backend` directory.
+Create `backend/.env` from `backend/.env.example`, then set `GROQ_API_KEY` to your Groq key. `GROQ_CHAT_MODEL` defaults to `llama-3.3-70b-versatile`; you can choose another Groq chat model supported by your account. Keep your existing `JWT_SECRET` if you already have users. Spring Boot loads `backend/.env` for direct Maven runs from either the repository root or the `backend` directory.
 
 ```powershell
 Copy-Item backend/.env.example backend/.env
 mvn -f backend/pom.xml spring-boot:run
 ```
 
-Use the Azure OpenAI resource endpoint, such as `https://your-resource.openai.azure.com`, rather than a model-specific request URL. `AZURE_OPENAI_CHAT_DEPLOYMENT` and `AZURE_OPENAI_EMBEDDING_DEPLOYMENT` are Azure deployment names and may differ from their underlying model names. The Spring AI 1.0.1 Azure client manages the service API version.
+The backend sends streamed chat requests to Groq's `/openai/v1/chat/completions` endpoint. Document upload and search use the local `all-MiniLM-L6-v2` ONNX embedding model, so no embeddings API key or Ollama server is needed. The ONNX model is 384-dimensional. First use downloads the model and native runtime libraries; Docker caches them in the `recall_models` volume.
 
 In a second terminal, install and run the frontend:
 
@@ -51,7 +51,7 @@ The `dev` Spring profile creates and updates the local database schema. Uploaded
 
 ## Docker Compose
 
-Create `.env` from `.env.example`, set a strong `JWT_SECRET`, and provide the Azure endpoint, API key, and deployment names. Then run:
+Create `backend/.env` from `backend/.env.example` and set `GROQ_API_KEY` and a strong `JWT_SECRET`. Docker Compose reads this file into the backend container. The root `.env` is optional and only holds Compose overrides such as `DB_PASSWORD`. Then run:
 
 ```powershell
 docker compose up --build
@@ -59,33 +59,9 @@ docker compose up --build
 
 Open the containerized application at http://localhost:3000. Nginx serves the SPA and proxies `/api` requests to the backend. The backend remains available at http://localhost:8080.
 
-## Ollama
+## Existing Azure data
 
-For local AI, use Ollama's `llama3.2` chat model and `nomic-embed-text` embedding model. These embeddings have 768 dimensions, so use a fresh database volume when changing from the 1536-dimension Azure OpenAI default.
-
-Set these values in `.env`:
-
-```dotenv
-AI_PROVIDER=ollama
-EMBEDDING_DIMENSIONS=768
-```
-
-Start Ollama, pull both models, and launch the stack:
-
-```powershell
-docker compose --profile ollama up -d ollama
-docker compose exec ollama ollama pull llama3.2
-docker compose exec ollama ollama pull nomic-embed-text
-docker compose --profile ollama up --build
-```
-
-If an existing PgVector volume was initialized with another embedding size, remove it before ingesting documents with the new provider:
-
-```powershell
-docker compose down -v
-```
-
-This command deletes local Recall database and Ollama volume data.
+Azure's `text-embedding-3-small` vectors were 1536-dimensional; the local ONNX vectors are 384-dimensional. Existing stored vectors cannot be searched with the new model, and Recall does not retain the original uploaded files for automatic re-embedding. Back up any data you need, create a fresh PgVector database, and upload your documents again. For a disposable local Compose database, `docker compose down -v` removes the database and model cache volumes, including users, spaces, sessions, and documents. Do not run it if you need to keep that data.
 
 ## Validation
 
@@ -102,4 +78,4 @@ docker compose config --quiet
 
 All application endpoints use `/api/v1`. The main groups are authentication, knowledge spaces, documents, chat sessions, and messages. Chat responses stream from `POST /api/v1/sessions/{sessionId}/messages` as `token`, `citations`, and `done` SSE events over an authenticated fetch request.
 
-See [API_SPEC.md](API_SPEC.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [FRONTEND.md](FRONTEND.md) for the contracts and implementation structure.
+The API and implementation are documented in the backend controllers and services under `backend/src/main/java/com/recall`.
