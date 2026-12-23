@@ -16,6 +16,7 @@ Recall is a private document knowledge workspace. Upload PDF, DOCX, or TXT files
 - Node.js 20+
 - Docker with Docker Compose
 - A Groq API key from https://console.groq.com/keys
+- A Gemini API key for embeddings from https://aistudio.google.com/
 
 ## Local Development
 
@@ -26,13 +27,14 @@ docker compose up -d postgres
 ```
 
 Create `backend/.env` from `backend/.env.example`, then set `GROQ_API_KEY` to your Groq key. `GROQ_CHAT_MODEL` defaults to `llama-3.3-70b-versatile`; you can choose another Groq chat model supported by your account. Keep your existing `JWT_SECRET` if you already have users. Spring Boot loads `backend/.env` for direct Maven runs from either the repository root or the `backend` directory.
+Set `GEMINI_API_KEY` in `backend/.env` as well. On Render, set the same variable in the service environment.
 
 ```powershell
 Copy-Item backend/.env.example backend/.env
 mvn -f backend/pom.xml spring-boot:run
 ```
 
-The backend sends streamed chat requests to Groq's `/openai/v1/chat/completions` endpoint. Document upload and search use the local `all-MiniLM-L6-v2` ONNX embedding model, so no embeddings API key or Ollama server is needed. The ONNX model is 384-dimensional. First use downloads the model and native runtime libraries; Docker caches them in the `recall_models` volume.
+The backend sends chat requests to Groq. For embeddings, document chunks and search queries  are sent to Google's `gemini-embedding-001` API (768 dimensions). The new `vector_store_gemini` table is separate from the old 384-dimensional MiniLM table; old vectors are not searched or deleted. Re-upload documents to index them in the new table. Google's free tier may use content to improve its products.
 
 In a second terminal, install and run the frontend:
 

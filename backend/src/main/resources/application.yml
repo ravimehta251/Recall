@@ -20,7 +20,7 @@ spring:
   ai:
     model:
       chat: openai
-      embedding: transformers
+      embedding: openai
     openai:
       base-url: https://api.groq.com
       api-key: ${GROQ_API_KEY:}
@@ -29,18 +29,18 @@ spring:
         options:
           model: ${GROQ_CHAT_MODEL:llama-3.3-70b-versatile}
           temperature: 0.2
-    embedding:
-      transformer:
-        cache:
-          directory: ${EMBEDDING_CACHE_DIR:${java.io.tmpdir}/spring-ai-onnx-model}
-        onnx:
-          model-uri: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx/model.onnx
-        tokenizer:
-          uri: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/tokenizer.json
+      embedding:
+        base-url: https://generativelanguage.googleapis.com/v1beta/openai
+        embeddings-path: /embeddings
+        api-key: ${GEMINI_API_KEY}
+        options:
+          model: gemini-embedding-001
+          dimensions: 768
     vectorstore:
       pgvector:
         initialize-schema: true
-        dimensions: 384
+        dimensions: 768
+        table-name: vector_store_gemini
         distance-type: COSINE_DISTANCE
 
 server:
