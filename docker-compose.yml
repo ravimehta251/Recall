@@ -17,6 +17,7 @@ services:
 
   backend:
     build: ./backend
+    restart: on-failure
     env_file:
       - ./backend/.env
     environment:
@@ -29,6 +30,12 @@ services:
       - "8080:8080"
     volumes:
       - recall_models:/var/cache/recall
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
     depends_on:
       postgres:
         condition: service_healthy
@@ -38,7 +45,8 @@ services:
     ports:
       - "3000:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   recall_postgres:
