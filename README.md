@@ -26,7 +26,7 @@ Start PgVector from the repository root:
 docker compose up -d postgres
 ```
 
-Create `backend/.env` from `backend/.env.example`, then set `GROQ_API_KEY` to your Groq key. `GROQ_CHAT_MODEL` defaults to `llama-3.3-70b-versatile`; you can choose another Groq chat model supported by your account. Keep your existing `JWT_SECRET` if you already have users. Spring Boot loads `backend/.env` for direct Maven runs from either the repository root or the `backend` directory.
+Create `backend/.env` from `backend/.env.example`, then set `GROQ_API_KEY` to your Groq key. `GROQ_CHAT_MODEL` defaults to `llama-3.3-70b-versatile`; you can choose another Groq chat model supported by your account. Enter the model ID without quotes, including in Render environment variables (for example, `openai/gpt-oss-120b`). Keep your existing `JWT_SECRET` if you already have users. Spring Boot loads `backend/.env` for direct Maven runs from either the repository root or the `backend` directory.
 Set `GEMINI_API_KEY` in `backend/.env` as well. On Render, set the same variable in the service environment.
 
 ```powershell
