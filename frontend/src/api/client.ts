@@ -1,4 +1,8 @@
-const API_BASE = import.meta.env.VITE_API_URL ?? '/api/v1'
+const apiPath = '/api/v1'
+const configuredUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '')
+const API_BASE = configuredUrl && /^https?:\/\/[^/?#]+$/i.test(configuredUrl)
+  ? configuredUrl + apiPath
+  : configuredUrl || apiPath
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {

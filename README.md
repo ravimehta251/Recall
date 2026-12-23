@@ -61,6 +61,15 @@ docker compose up --build
 
 Open the containerized application at http://localhost:3000. Nginx serves the SPA and proxies `/api` requests to the backend. The backend remains available at http://localhost:8080.
 
+## Deploy the frontend on Vercel
+
+1. Import this repository in Vercel. Select the Vite framework preset and set the Root Directory to `frontend`.
+2. In **Settings → Environment Variables**, set `VITE_API_URL` to your public backend URL, such as `https://recall-api.onrender.com`. Recall appends `/api/v1` to a bare URL.
+3. On your backend host, set `CORS_ORIGIN` to your Vercel frontend origin, such as `https://your-project.vercel.app`. Use the exact origin without a trailing slash.
+4. Redeploy the frontend and restart the backend to apply the environment settings.
+
+For local testing against a hosted backend, copy `frontend/.env.example` to `frontend/.env.local` and set `VITE_API_URL`. Set the backend's allowed origin to the origin serving that frontend.
+
 ## Existing Azure data
 
 Azure's `text-embedding-3-small` vectors were 1536-dimensional; the local ONNX vectors are 384-dimensional. Existing stored vectors cannot be searched with the new model, and Recall does not retain the original uploaded files for automatic re-embedding. Back up any data you need, create a fresh PgVector database, and upload your documents again. For a disposable local Compose database, `docker compose down -v` removes the database and model cache volumes, including users, spaces, sessions, and documents. Do not run it if you need to keep that data.
